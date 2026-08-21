@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+output/
+uploads/
+interview_questions.md
+steps.md

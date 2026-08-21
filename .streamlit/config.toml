@@ -1,0 +1,11 @@
+[theme]
+base = "light"
+primaryColor = "#B5472F"
+backgroundColor = "#F9F8F4"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#171512"
+font = "sans serif"
+
+[server]
+address = "127.0.0.1"
+headless = true
