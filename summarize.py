@@ -69,11 +69,17 @@ def summarize(transcript: str, model: str) -> dict:
             "prompt": PROMPT_TEMPLATE.format(transcript=transcript),
             "format": RESPONSE_SCHEMA,
             "stream": False,
+            "options": {"num_gpu": 0},
         },
         timeout=300,
     )
     response.raise_for_status()
     raw_output = response.json()["response"]
+    if not raw_output.strip():
+        raise RuntimeError(
+            "Ollama returned an empty response — the model likely crashed or ran out of "
+            "memory mid-generation. Check `journalctl -u ollama` for the underlying error."
+        )
     result = json.loads(raw_output)
 
     for item in result.get("action_items", []):

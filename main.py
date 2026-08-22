@@ -1,7 +1,7 @@
 """FastAPI backend wiring together transcription, summarization, and storage.
 
 Run with:
-    ./venv/bin/uvicorn main:app --reload
+    ./venv/bin/uvicorn main:app --port 8001
 """
 
 from pathlib import Path
@@ -44,7 +44,7 @@ class MeetingDetail(MeetingSummary):
 
 
 @app.post("/upload", response_model=MeetingDetail)
-async def upload_meeting(file: UploadFile = File(...)):
+def upload_meeting(file: UploadFile = File(...)):
     ext = Path(file.filename).suffix.lower()
     if ext not in SUPPORTED_EXTENSIONS:
         raise HTTPException(
@@ -55,7 +55,7 @@ async def upload_meeting(file: UploadFile = File(...)):
     meeting_id = db.create_meeting(file.filename)
     saved_path = UPLOAD_DIR / f"{meeting_id}{ext}"
     with open(saved_path, "wb") as f:
-        f.write(await file.read())
+        f.write(file.file.read())
 
     try:
         transcript = transcribe(str(saved_path), WHISPER_MODEL_SIZE)
@@ -87,3 +87,12 @@ def get_meeting(meeting_id: int):
     if meeting is None:
         raise HTTPException(status_code=404, detail="Meeting not found")
     return meeting
+
+
+@app.delete("/meetings/{meeting_id}", status_code=204)
+def delete_meeting(meeting_id: int):
+    if db.get_meeting(meeting_id) is None:
+        raise HTTPException(status_code=404, detail="Meeting not found")
+    db.delete_meeting(meeting_id)
+    for f in UPLOAD_DIR.glob(f"{meeting_id}.*"):
+        f.unlink(missing_ok=True)

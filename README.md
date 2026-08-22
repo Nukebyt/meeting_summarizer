@@ -19,13 +19,13 @@ Everything runs on your own machine — no OpenAI/Anthropic API keys, no cloud b
 
 ```
 ┌──────────────┐      ┌─────────────┐      ┌──────────────────┐      ┌────────────┐
-│  Streamlit   │ HTTP │   FastAPI   │      │  faster-whisper   │      │   Ollama   │
-│  app.py      │ ───► │   main.py   │ ───► │  (ASR, in-process) │      │ (LLM, HTTP │
+│  Streamlit   │ HTTP │   FastAPI   │      │  faster-whisper  │      │   Ollama   │
+│  app.py      │ ───► │   main.py   │ ───► │ (ASR, in-process)│      │ (LLM, HTTP │
 │  (frontend)  │      │  (backend)  │      └──────────────────┘      │  localhost)│
 └──────────────┘      │             │ ─────────────────────────────► └────────────┘
-                       │             │
-                       │             │ ───► SQLite (meetings.db)
-                       └─────────────┘
+                      │             │
+                      │             │ ───► SQLite (meetings.db)
+                      │─────────────┘
 ```
 
 - **Frontend — `app.py` (Streamlit):** file upload, a Process button, and a results view (summary, key decisions, action items table, collapsible transcript). Talks to the backend only over HTTP — no direct DB or model access.
@@ -56,7 +56,7 @@ python3 -m venv venv
 Two servers, in separate terminals:
 ```bash
 # Terminal 1 — backend
-./venv/bin/uvicorn main:app --port 8000
+./venv/bin/uvicorn main:app --port 8001
 
 # Terminal 2 — frontend
 ./venv/bin/streamlit run app.py

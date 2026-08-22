@@ -85,6 +85,11 @@ def get_meeting(meeting_id: int) -> dict | None:
     return _row_to_dict(row) if row else None
 
 
+def delete_meeting(meeting_id: int) -> None:
+    with get_connection() as conn:
+        conn.execute("DELETE FROM meetings WHERE id = ?", (meeting_id,))
+
+
 def list_meetings() -> list[dict]:
     with get_connection() as conn:
         rows = conn.execute("SELECT * FROM meetings ORDER BY id DESC").fetchall()

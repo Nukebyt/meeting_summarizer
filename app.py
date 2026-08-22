@@ -5,7 +5,7 @@ import requests
 
 from transcribe import SUPPORTED_EXTENSIONS
 
-BACKEND_URL = "http://localhost:8000"
+BACKEND_URL = "http://localhost:8001"
 
 st.set_page_config(page_title="Meeting Summarizer", layout="wide")
 
@@ -60,6 +60,19 @@ h1, h2, h3 { font-family: 'Fraunces', Georgia, serif !important; font-weight: 60
     border-left-color: var(--accent) !important;
 }
 [data-testid="stSidebar"] button p { font-size: 0.85rem !important; }
+
+[class*="st-key-delete-"] button {
+    border-left: none !important;
+    text-align: center !important;
+    color: var(--muted) !important;
+    padding: 0.25rem !important;
+    opacity: 0.6;
+}
+[class*="st-key-delete-"] button:hover {
+    background-color: transparent !important;
+    color: var(--accent) !important;
+    opacity: 1;
+}
 
 .stButton button[kind="primary"] {
     background-color: var(--accent) !important;
@@ -173,8 +186,14 @@ with st.sidebar:
     selected_id = None
     for m in past_meetings:
         label = f"{m['filename']} · {m['status']}"
-        if st.button(label, key=f"meeting-{m['id']}", use_container_width=True):
-            selected_id = m["id"]
+        nav_col, delete_col = st.columns([5, 1])
+        with nav_col:
+            if st.button(label, key=f"meeting-{m['id']}", use_container_width=True):
+                selected_id = m["id"]
+        with delete_col:
+            if st.button("🗑", key=f"delete-{m['id']}", help="Delete this meeting"):
+                requests.delete(f"{BACKEND_URL}/meetings/{m['id']}", timeout=10)
+                st.rerun()
 
 if selected_id is not None:
     detail = requests.get(f"{BACKEND_URL}/meetings/{selected_id}", timeout=10).json()
